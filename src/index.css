@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #0b0b12;
+  --bg-sidebar: #121219;
+  --bg-card: #1a1a24;
+  --bg-card-hover: #20202c;
+  --border-subtle: #26262f;
+  --accent: #8b5cf6;
+  --accent-2: #a855f7;
+  --text-primary: #f5f5f7;
+  --text-secondary: #9ca3af;
+}
+
+/* Light mode overrides — toggled via data-theme="light" on <html> */
+[data-theme="light"] {
+  --bg-page: #f7f7fb;
+  --bg-sidebar: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f1f1f6;
+  --border-subtle: #e5e5ec;
+  --accent: #7c3aed;
+  --accent-2: #9333ea;
+  --text-primary: #17171f;
+  --text-secondary: #6b7280;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+::-webkit-scrollbar-thumb {
+  background: #2c2c38;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+.gradient-text {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.accent-gradient {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.progress-track {
+  background-color: var(--bg-card-hover);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: 9999px;
+}

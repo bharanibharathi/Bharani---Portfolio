@@ -1,0 +1,17 @@
+/* Page-level tweaks that don't belong in index.css go here.
+   Most styling is handled with Tailwind utility classes directly
+   in the components, so this file is intentionally light. */
+
+.link-active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff !important;
+}
+
+.nav-link-inactive {
+  color: var(--text-secondary);
+}
+
+.nav-link-inactive:hover {
+  background-color: var(--bg-card-hover);
+  color: var(--text-primary);
+}
