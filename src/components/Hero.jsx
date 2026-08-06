@@ -1,6 +1,7 @@
 import { Mail, Phone, Link2, TrendingUp, Layers, Cpu, ThumbsUp } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { useNavigate } from "react-router-dom";
+import profile from "../assets/profile.jpeg";
 // Note: lucide-react 1.0 removed all trademarked brand icons (LinkedIn,
 // GitHub, etc), so Link2 stands in for LinkedIn. Add a GitHub/portfolio
 // link here too if you have one — it wasn't on the resume, so it's
@@ -98,7 +99,7 @@ export default function Hero() {
               style={{ background: "linear-gradient(135deg, var(--accent), var(--accent-2))" }}
             />
             <img
-              src="./src/assets/profile.jpeg"
+              src={profile}
               alt="Bharani Bharathi V"
               className="relative w-56 h-64 sm:w-72 sm:h-80 object-cover rounded-2xl border"
               style={{ borderColor: "var(--border-subtle)" }}

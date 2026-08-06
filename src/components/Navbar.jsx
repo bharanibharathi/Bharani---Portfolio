@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import profile from "../assets/profile.jpeg";
 import {
   Home,
   User,
@@ -38,7 +39,7 @@ function SidebarContent({ onNavigate }) {
         {/* Profile */}
         <div className="flex flex-col items-center text-center mb-8">
           <img
-            src="./src/assets/profile.jpeg"
+            src={profile}
             alt="Bharani Bharathi V"
             className="w-16 h-16 rounded-full object-cover ring-2 ring-purple-500/40 mb-3"
           />
@@ -97,7 +98,7 @@ export default function Navbar() {
       >
         <div className="flex items-center gap-2">
           <img
-            src="./src/assets/profile.jpeg"
+            src={profile}
             alt="Bharani Bharathi V"
             className="w-8 h-8 rounded-full object-cover ring-1 ring-purple-500/40"
           />
