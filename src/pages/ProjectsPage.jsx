@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
+import mcc from "../assets/mcc.jpg";
+import lms from "../assets/lms.jpg";
+import hos from "../assets/hos.webp";
 
 const filters = ["All", "Web Apps", "Mobile Apps", "Others"];
 
@@ -8,22 +11,22 @@ const projects = [
     title: "MCC (Medical Coding Codes)",
     category: "Web Apps",
     desc: "A platform for medical coders to quickly search and access disease-specific codes using XML data, with a centralized, user-friendly interface to streamline the coding workflow.",
-    tags: ["PHP", "Laravel", "MySQL", "XML"],
-    image: "https://picsum.photos/seed/mcc/400/220",
+    tags: ["Codeigniter", "MSSQL", "HTML" ,"CSS","Jquery"],
+    image: mcc,
   },
   {
     title: "LMS (Learning Management System)",
     category: "Web Apps",
     desc: "An LMS platform supporting structured training, assessment, and seamless learner evaluation workflows.",
-    tags: ["Laravel", "React", "MySQL"],
-    image: "https://picsum.photos/seed/lms/400/220",
+    tags: ["NodeJs", "ReactJS", "PostgreSQL", "TailwindCSS","Docker"],
+    image: lms,
   },
   {
     title: "Railroad Software (trackHOS)",
     category: "Others",
     desc: "An FRA 49 CFR Part 228-compliant time-tracking system that streamlined data collection and improved reporting accuracy and compliance.",
-    tags: ["Node.js", "PostgreSQL", "Compliance"],
-    image: "https://picsum.photos/seed/trackhos/400/220",
+    tags: ["Laravel", "Mysql", "HTML" ,"CSS","Jquery"],
+    image: hos,
   },
 ];
 
