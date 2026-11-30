@@ -30,11 +30,11 @@ export function useInView(threshold = 0.15) {
 }
 
 const FROM = {
-  up: "translateY(32px)",
-  down: "translateY(-32px)",
-  left: "translateX(-40px)",
-  right: "translateX(40px)",
-  zoom: "scale(0.92)",
+  up: "perspective(900px) translateY(36px) rotateX(18deg)",
+  down: "perspective(900px) translateY(-36px) rotateX(-18deg)",
+  left: "perspective(900px) translateX(-48px) rotateY(16deg)",
+  right: "perspective(900px) translateX(48px) rotateY(-16deg)",
+  zoom: "perspective(900px) scale(0.9) translateZ(-60px) rotateX(10deg)",
 };
 
 // Fades/slides its content in when scrolled into view.

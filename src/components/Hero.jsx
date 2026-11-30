@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mail, Phone, Link2, TrendingUp, Layers, Cpu, ThumbsUp } from "lucide-react";
 import profile from "../assets/profile.png";
 import Reveal, { useInView } from "./Reveal";
 import { tints } from "./tints";
+import { useMouseTilt } from "./Effects";
 // Note: lucide-react 1.0 removed all trademarked brand icons (LinkedIn,
 // GitHub, etc), so Link2 stands in for LinkedIn. Add a GitHub/portfolio
 // link here too if you have one — it wasn't on the resume, so it's
@@ -69,6 +70,8 @@ function Chip({ children, className = "", delay = "0s", duration = "5s" }) {
 }
 
 export default function Hero() {
+  const stageRef = useRef(null);
+  useMouseTilt(stageRef); // photo tilts left/right/up/down following the mouse
   const goTo = (id) =>
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -137,19 +140,37 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Image column */}
-        <div className="flex justify-center">
-          <div className="relative">
-            <div
-              className="absolute inset-0 rounded-2xl blur-3xl opacity-40"
-              style={{ background: "linear-gradient(135deg, var(--accent), var(--accent-2))" }}
-            />
-            <img
-              src={profile}
-              alt="Bharani Bharathi V"
-              className="relative w-56 h-64 sm:w-72 sm:h-80 object-cover rounded-2xl border"
-              style={{ borderColor: "var(--border-subtle)" }}
-            />
+        {/* Image column: arch photo in a 3D stage that follows the mouse */}
+        <div className="hero-in flex justify-center" style={{ "--d": "400ms", perspective: "1100px" }}>
+          <div ref={stageRef} className="relative p-6" style={{ transformStyle: "preserve-3d", willChange: "transform" }}>
+            {/* back layers (pushed away from the viewer) */}
+            <div className="absolute inset-0" style={{ transform: "translateZ(-40px)", transformStyle: "preserve-3d" }}>
+              <div className="spin-slow absolute inset-0 rounded-full border-2 border-dashed" style={{ borderColor: "color-mix(in srgb, var(--burgundy) 35%, transparent)" }} />
+            </div>
+            <div className="absolute -bottom-2 -right-4 w-48 h-48 rounded-full bg-burgundy" style={{ transform: "translateZ(-70px)" }} />
+            <div className="absolute -top-2 -left-4 w-32 h-32 rounded-full tint-lilac" style={{ transform: "translateZ(-30px)" }} />
+
+            {/* photo (middle layer) + moving glare */}
+            <div className="relative float-slow" style={{ transformStyle: "preserve-3d" }}>
+              <div className="relative" style={{ transform: "translateZ(30px)", transformStyle: "preserve-3d" }}>
+                <img
+                  src={profile}
+                  alt="Bharani Bharathi V"
+                  className="relative w-56 h-72 sm:w-64 sm:h-80 object-cover rounded-t-[8rem] rounded-b-[2rem] border-4 border-white shadow-2xl"
+                />
+                <div
+                  className="absolute inset-0 rounded-t-[8rem] rounded-b-[2rem] pointer-events-none"
+                  style={{ background: "radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255,255,255,0.38), transparent 55%)" }}
+                />
+              </div>
+            </div>
+
+            {/* front layer: floating chips (closest to the viewer) */}
+            <div className="absolute inset-0 pointer-events-none" style={{ transform: "translateZ(90px)", transformStyle: "preserve-3d" }}>
+              <Chip className="-left-4 top-24" delay="0s">PHP</Chip>
+              <Chip className="-right-6 top-40" delay="-2s" duration="6s">React</Chip>
+              <Chip className="left-2 bottom-10" delay="-4s" duration="7s">5+ Years</Chip>
+            </div>
           </div>
         </div>
       </div>

@@ -343,3 +343,42 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .spin-slow { animation: none; }
 }
+
+/* ───────────── Mouse clouds (3D orbs) ───────────── */
+.cloud-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30; /* above sections, below the header (z-40) */
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.cloud-orb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 9999px;
+  will-change: transform;
+}
+/* big soft cloud */
+.cloud-orb--big {
+  background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, 0.28), rgba(114, 47, 55, 0.22) 45%, rgba(114, 47, 55, 0) 70%);
+  filter: blur(26px);
+}
+/* mid cloud */
+.cloud-orb--mid {
+  background: radial-gradient(circle at 38% 32%, rgba(255, 255, 255, 0.4), rgba(138, 66, 75, 0.32) 50%, rgba(114, 47, 55, 0) 72%);
+  filter: blur(12px);
+}
+/* small glossy sphere with a highlight = the 3D feel */
+.cloud-orb--core {
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85), rgba(138, 66, 75, 0.55) 38%, rgba(114, 47, 55, 0.4) 70%, rgba(114, 47, 55, 0) 74%);
+  filter: blur(1.5px);
+  box-shadow: 0 8px 22px rgba(114, 47, 55, 0.25);
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .cloud-layer { display: none; }
+}
+
+/* Keep 3D-rotated sections from causing sideways scroll */
+main { overflow-x: clip; }

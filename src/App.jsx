@@ -6,6 +6,7 @@ import ProjectsPage from "./pages/ProjectsPage";
 import SkillsPage from "./pages/SkillsPage";
 import ExperiencePage from "./pages/ExperiencePage";
 import ContactPage from "./pages/ContactPage";
+import { CursorClouds, useScrollDepth } from "./components/Effects";
 import "./App.css";
 
 // One continuous page: header links scroll to these sections in order.
@@ -19,8 +20,10 @@ const sections = [
 ];
 
 export default function App() {
+  useScrollDepth(); // 3D swing-in/out of each section while scrolling
   return (
       <div className="page-bg flex flex-col min-h-screen">
+        <CursorClouds />
         <Navbar />
 
         <main className="flex-grow w-full pt-16">
@@ -30,7 +33,9 @@ export default function App() {
               id={id}
               className={`scroll-mt-16 ${i % 2 ? "section-white" : "section-cream"}`}
             >
-              <Component />
+              <div data-depth>
+                <Component />
+              </div>
             </section>
           ))}
         </main>
