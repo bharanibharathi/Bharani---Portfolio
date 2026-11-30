@@ -99,7 +99,7 @@ export default function Hero() {
               style={{ background: "linear-gradient(135deg, var(--accent), var(--accent-2))" }}
             />
             <img
-              src=""
+              src="{profile}"
               alt="Bharani Bharathi V"
               className="relative w-56 h-64 sm:w-72 sm:h-80 object-cover rounded-2xl border"
               style={{ borderColor: "var(--border-subtle)" }}
