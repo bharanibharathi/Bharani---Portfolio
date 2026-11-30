@@ -1,6 +1,4 @@
-import { useState } from "react";
-import { NavLink } from "react-router-dom";
-import profile from "../assets/profile.jpeg";
+import { useState, useEffect, useRef } from "react";
 import {
   Home,
   User,
@@ -8,148 +6,122 @@ import {
   Sparkles,
   Briefcase,
   Mail,
-  Download,
   Menu,
   X,
 } from "lucide-react";
-import ThemeToggle from "./ThemeToggle";
-import cvFile from "../assets/bharani_cv.pdf";
 
 const navItems = [
-  { to: "/", label: "Home", icon: Home, end: true },
-  { to: "/about", label: "About", icon: User },
-  { to: "/projects", label: "Projects", icon: FolderKanban },
-  { to: "/skills", label: "Skills", icon: Sparkles },
-  { to: "/experience", label: "Experience", icon: Briefcase },
-  { to: "/contact", label: "Contact", icon: Mail },
+  { id: "home", label: "Home", icon: Home },
+  { id: "about", label: "About", icon: User },
+  { id: "projects", label: "Projects", icon: FolderKanban },
+  { id: "skills", label: "Skills", icon: Sparkles },
+  { id: "experience", label: "Experience", icon: Briefcase },
+  { id: "contact", label: "Contact", icon: Mail },
 ];
 
-function SidebarContent({ onNavigate }) {
-  const downloadCV = () => {
-    const link = document.createElement("a");
-    link.href = cvFile;
-    link.download = "Bharani_Bharathi_CV.pdf";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-  return (
-    <>
-      <div>
-        {/* Profile */}
-        <div className="flex flex-col items-center text-center mb-8">
-          <img
-            src={profile}
-            alt="Bharani Bharathi V"
-            className="w-16 h-16 rounded-full object-cover ring-2 ring-purple-500/40 mb-3"
-          />
-          <h2 className="font-semibold text-base" style={{ color: "var(--text-primary)" }}>
-            Bharani Bharathi V
-          </h2>
-          <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-            Senior Web Developer
-          </p>
-        </div>
-
-        {/* Nav links */}
-        <nav className="flex flex-col gap-1">
-          {navItems.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? "link-active" : "nav-link-inactive"
-                }`
-              }
-            >
-              <Icon size={17} />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-
-        <button onClick={downloadCV} className="mt-6 w-full flex items-center justify-center gap-2 accent-gradient text-white text-sm font-medium py-2.5 rounded-lg hover:opacity-90 transition-opacity">
-          <Download size={16} />
-          Download CV
-        </button>
-      </div>
-
-      <p className="text-[11px] text-center leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-        © 2026 Bharani Bharathi V
-        <br />
-        All rights reserved
-      </p>
-    </>
-  );
-}
+const scrollToSection = (id) => {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+};
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("home");
+  const progressRef = useRef(null);
+
+  // Scroll-spy + scroll progress bar
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${ratio})`;
+      }
+
+      const atBottom = max > 0 && window.scrollY >= max - 4;
+      if (atBottom) return setActive(navItems[navItems.length - 1].id);
+      const line = 64 + window.innerHeight * 0.25; // just below the header
+      let current = navItems[0].id;
+      for (const { id } of navItems) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) current = id;
+      }
+      setActive(current);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const go = (id) => {
+    scrollToSection(id);
+    setOpen(false);
+  };
+
+  const linkClass = (id) => `nav-line ${active === id ? "is-active" : ""}`;
 
   return (
-    <>
-      {/* Mobile top bar */}
-      <div
-        className="md:hidden fixed top-0 left-0 right-0 h-16 flex items-center justify-between px-4 z-40"
-        style={{ backgroundColor: "var(--bg-sidebar)", borderBottom: "1px solid var(--border-subtle)" }}
-      >
-        <div className="flex items-center gap-2">
-          <img
-            src={profile}
-            alt="Bharani Bharathi V"
-            className="w-8 h-8 rounded-full object-cover ring-1 ring-purple-500/40"
-          />
-          <span className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
-            Bharani Bharathi V
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
+    <header
+      className="site-header fixed top-0 left-0 right-0 z-40"
+    >
+      <div className="w-full h-16 px-4 sm:px-6 lg:px-10 flex items-center justify-end lg:justify-center gap-4">
+        {/* Desktop nav links (line-hover) */}
+        <nav className="hidden lg:flex items-center gap-10">
+          {navItems.map(({ id, label, icon: Icon }) => (
+            <button key={id} onClick={() => go(id)} className={linkClass(id)}>
+              <Icon size={16} />
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        {/* Right actions */}
+        <div className="flex items-center gap-2 sm:gap-3">
           <button
-            onClick={() => setOpen(true)}
-            aria-label="Open menu"
-            className="w-9 h-9 rounded-full flex items-center justify-center border"
-            style={{ borderColor: "var(--border-subtle)", color: "var(--text-secondary)" }}
+            onClick={() => setOpen((o) => !o)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center border"
+            style={{
+              borderColor: "var(--border-subtle)",
+              color: "var(--text-secondary)",
+            }}
           >
-            <Menu size={18} />
+            {open ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile drawer + backdrop */}
+      {/* Mobile / tablet dropdown */}
       {open && (
         <div
-          className="md:hidden fixed inset-0 bg-black/60 z-50"
-          onClick={() => setOpen(false)}
+          className="lg:hidden px-4 sm:px-6 pb-4 pt-2"
+          style={{ borderTop: "1px solid var(--border-subtle)" }}
         >
-          <aside
-            className="absolute left-0 top-0 h-full w-72 max-w-[85vw] flex flex-col justify-between px-5 py-6 overflow-y-auto"
-            style={{ backgroundColor: "var(--bg-sidebar)" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={() => setOpen(false)}
-              aria-label="Close menu"
-              className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center border"
-              style={{ borderColor: "var(--border-subtle)", color: "var(--text-secondary)" }}
-            >
-              <X size={16} />
-            </button>
-            <SidebarContent onNavigate={() => setOpen(false)} />
-          </aside>
+          <nav className="flex flex-col items-start gap-1">
+            {navItems.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                onClick={() => go(id)}
+                className={`${linkClass(id)} py-2.5`}
+              >
+                <Icon size={17} />
+                {label}
+              </button>
+            ))}
+          </nav>
         </div>
       )}
 
-      {/* Desktop fixed sidebar */}
-      <aside
-        className="hidden md:flex fixed left-0 top-0 h-screen w-64 flex-col justify-between px-5 py-6 z-40"
-        style={{ backgroundColor: "var(--bg-sidebar)", borderRight: "1px solid var(--border-subtle)" }}
-      >
-        <SidebarContent />
-      </aside>
-    </>
+      {/* Scroll progress line */}
+      <div
+        ref={progressRef}
+        className="absolute left-0 bottom-0 h-[2px] w-full origin-left accent-gradient"
+        style={{ transform: "scaleX(0)" }}
+      />
+    </header>
   );
 }

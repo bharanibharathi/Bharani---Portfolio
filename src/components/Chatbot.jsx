@@ -1,37 +1,38 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bot, Send } from "lucide-react";
-
-const quickReplies = [
-  "What technologies do you use?",
-  "Tell me about your projects",
-  "What services do you offer?",
-  "How can I contact you?",
-];
-
-const initialMessages = [
-  { from: "bot", text: "Hi! I'm your Chatbot. How can I help you today?" },
-];
+import { getReply, welcome } from "../services/chatEngine";
 
 export default function Chatbot() {
-  const [messages, setMessages] = useState(initialMessages);
+  const [messages, setMessages] = useState([{ from: "bot", text: welcome.text }]);
+  const [suggestions, setSuggestions] = useState(welcome.next);
   const [input, setInput] = useState("");
+  const [typing, setTyping] = useState(false);
+  const bodyRef = useRef(null);
+
+  // keep the newest message in view
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [messages, typing, suggestions]);
 
   const send = (text) => {
-    const value = text ?? input;
-    if (!value.trim()) return;
-    setMessages((prev) => [
-      ...prev,
-      { from: "user", text: value },
-      {
-        from: "bot",
-        text: "Thanks for your message! I'll get back to you shortly. Feel free to reach out directly via the contact details as well.",
-      },
-    ]);
+    const value = (text ?? input).trim();
+    if (!value || typing) return;
+    setMessages((prev) => [...prev, { from: "user", text: value }]);
     setInput("");
+    setSuggestions([]);
+    setTyping(true);
+
+    const reply = getReply(value);
+    setTimeout(() => {
+      setMessages((prev) => [...prev, { from: "bot", text: reply.text }]);
+      setSuggestions(reply.next || []);
+      setTyping(false);
+    }, 600);
   };
 
   return (
-    <div className="card flex flex-col w-full max-w-sm h-96 sm:h-[420px] overflow-hidden">
+    <div className="card no-lift flex flex-col w-full max-w-sm h-[460px] sm:h-[480px] overflow-hidden">
       {/* Header */}
       <div
         className="flex items-center gap-3 px-4 py-3"
@@ -44,18 +45,18 @@ export default function Chatbot() {
           <p className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
             Chat with me
           </p>
-          <p className="text-xs text-green-400 flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400" /> Online
+          <p className="text-xs flex items-center gap-1 text-accent-soft">
+            <span className="w-1.5 h-1.5 rounded-full accent-gradient" /> Online
           </p>
         </div>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3">
+      <div ref={bodyRef} className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3">
         {messages.map((m, i) => (
           <div
             key={i}
-            className={`max-w-[80%] text-sm px-3 py-2 rounded-xl ${
+            className={`max-w-[88%] text-sm px-3 py-2 rounded-xl whitespace-pre-line leading-relaxed ${
               m.from === "bot"
                 ? "self-start rounded-tl-sm"
                 : "self-end accent-gradient text-white rounded-tr-sm"
@@ -70,13 +71,29 @@ export default function Chatbot() {
           </div>
         ))}
 
-        {messages.length === 1 && (
-          <div className="flex flex-col gap-2 mt-2">
-            {quickReplies.map((q) => (
+        {typing && (
+          <div
+            className="self-start rounded-xl rounded-tl-sm px-3 py-2.5 flex gap-1"
+            style={{ backgroundColor: "var(--bg-card-hover)" }}
+          >
+            {[0, 1, 2].map((d) => (
+              <span
+                key={d}
+                className="w-1.5 h-1.5 rounded-full animate-bounce"
+                style={{ backgroundColor: "var(--text-secondary)", animationDelay: `${d * 0.15}s` }}
+              />
+            ))}
+          </div>
+        )}
+
+        {!typing && suggestions.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-1">
+            {suggestions.map((q) => (
               <button
                 key={q}
                 onClick={() => send(q)}
-                className="self-end accent-gradient text-white text-xs font-medium px-3 py-2 rounded-lg text-right hover:opacity-90 transition-opacity"
+                className="text-xs font-medium px-3 py-1.5 rounded-full border bg-white/60 transition-colors hover-border-accent"
+                style={{ color: "var(--accent-text)", borderColor: "var(--border-subtle)" }}
               >
                 {q}
               </button>
@@ -94,12 +111,13 @@ export default function Chatbot() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
-          placeholder="Ask me anything..."
-          className="flex-1 text-sm rounded-lg px-3 py-2 outline-none focus:ring-1 focus:ring-purple-500"
+          placeholder="Ask about studies, projects, skills..."
+          className="flex-1 text-sm rounded-lg px-3 py-2 outline-none focus-accent"
           style={{ backgroundColor: "var(--bg-card-hover)", color: "var(--text-primary)" }}
         />
         <button
           onClick={() => send()}
+          aria-label="Send"
           className="w-9 h-9 rounded-lg accent-gradient flex items-center justify-center hover:opacity-90 transition-opacity shrink-0"
         >
           <Send size={15} className="text-white" />

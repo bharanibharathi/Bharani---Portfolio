@@ -1,3 +1,5 @@
+html { scroll-behavior: smooth; }
+
 /* Page-level tweaks that don't belong in index.css go here.
    Most styling is handled with Tailwind utility classes directly
    in the components, so this file is intentionally light. */

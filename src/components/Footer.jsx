@@ -1,15 +1,8 @@
-import {
-  Smartphone,
-  SunMoon,
-  PenTool,
-  Bot,
-  MapPin,
-  Code2,
-} from "lucide-react";
+import { Smartphone, PenTool, Bot, MapPin, Code2, Sparkles } from "lucide-react";
 
 const features = [
   { icon: Smartphone, label: "Responsive Design" },
-  { icon: SunMoon, label: "Dark / Light Mode" },
+  { icon: Sparkles, label: "Smooth Animations" },
   { icon: PenTool, label: "Easy Customization" },
   { icon: Bot, label: "Chatbot Integration" },
   { icon: MapPin, label: "Google Maps Integration" },
@@ -18,20 +11,20 @@ const features = [
 
 export default function Footer() {
   return (
-    <footer
-      className="px-6 md:px-10 py-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3"
-      style={{ borderTop: "1px solid var(--border-subtle)", backgroundColor: "var(--bg-sidebar)" }}
-    >
+    <footer className="scope-burgundy px-6 md:px-10 py-8 flex flex-wrap items-center justify-center gap-3">
       {features.map(({ icon: Icon, label }) => (
-        <div
+        <span
           key={label}
-          className="flex items-center gap-2 text-sm"
-          style={{ color: "var(--text-secondary)" }}
+          className="flex items-center gap-2 text-xs sm:text-sm rounded-full bg-white/10 border border-white/25 px-4 py-2 transition-transform hover:-translate-y-0.5"
+          style={{ color: "var(--text-primary)" }}
         >
-          <Icon size={16} className="text-purple-400" />
+          <Icon size={15} style={{ color: "var(--accent-2)" }} />
           {label}
-        </div>
+        </span>
       ))}
+      <p className="w-full text-center text-[11px] mt-3" style={{ color: "var(--text-secondary)" }}>
+        © 2026 Bharani Bharathi V · All rights reserved
+      </p>
     </footer>
   );
 }

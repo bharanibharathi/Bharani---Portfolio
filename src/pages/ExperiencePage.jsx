@@ -1,3 +1,5 @@
+import Reveal, { useInView } from "../components/Reveal";
+import { tints } from "../components/tints";
 const experience = [
   {
     role: "Senior Web Developer",
@@ -30,28 +32,34 @@ const experience = [
 ];
 
 export default function ExperiencePage() {
+  const [lineRef, lineIn] = useInView(0.1);
   return (
-    <div className="px-5 sm:px-8 md:px-10 py-8 md:py-10">
-      <h1 className="text-3xl font-bold gradient-text mb-8">Work Experience</h1>
+    <div className="px-5 sm:px-10 lg:px-16 xl:px-24 py-16 md:py-24">
+      <Reveal className="mb-8">
+        <h1 className="section-title text-3xl font-bold gradient-text">Work Experience</h1>
+      </Reveal>
 
-      <div className="relative pl-6">
+      <div ref={lineRef} className="relative pl-6">
         <div
-          className="absolute left-[7px] top-2 bottom-2 w-px"
-          style={{ backgroundColor: "var(--border-subtle)" }}
+          className="absolute left-[7px] top-2 bottom-2 w-px origin-top"
+          style={{
+            background: "linear-gradient(to bottom, var(--accent), var(--border-subtle))",
+            transform: lineIn ? "scaleY(1)" : "scaleY(0)",
+            transition: "transform 1.6s cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
         />
 
         <div className="flex flex-col gap-8">
-          {experience.map((job) => (
-            <div key={job.role} className="relative">
-              <span className="absolute -left-6 top-1.5 w-3.5 h-3.5 rounded-full accent-gradient ring-4 ring-[var(--bg-page)]" />
-              <div className="card px-5 py-4">
+          {experience.map((job, i) => (
+            <Reveal key={job.role} from="left" delay={i * 180} className="relative">
+              <span className="dot-pulse absolute -left-6 top-1.5 w-3.5 h-3.5 rounded-full accent-gradient ring-4 ring-[var(--cream)]" />
+              <div className="card px-6 py-5">
                 <div className="flex items-center justify-between flex-wrap gap-2 mb-1">
                   <h3 className="font-semibold" style={{ color: "var(--text-primary)" }}>
                     {job.role}
                   </h3>
                   <span
-                    className="text-xs text-purple-300 px-2 py-1 rounded-md"
-                    style={{ backgroundColor: "var(--bg-card-hover)" }}
+                    className="text-xs text-accent-soft px-3 py-1 rounded-full tint-pink"
                   >
                     {job.period}
                   </span>
@@ -68,7 +76,7 @@ export default function ExperiencePage() {
                   ))}
                 </ul>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </div>

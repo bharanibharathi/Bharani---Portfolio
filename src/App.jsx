@@ -1,5 +1,3 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { ThemeProvider } from "./context/ThemeContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
@@ -10,32 +8,34 @@ import ExperiencePage from "./pages/ExperiencePage";
 import ContactPage from "./pages/ContactPage";
 import "./App.css";
 
+// One continuous page: header links scroll to these sections in order.
+const sections = [
+  { id: "home", Component: Home },
+  { id: "about", Component: AboutPage },
+  { id: "projects", Component: ProjectsPage },
+  { id: "skills", Component: SkillsPage },
+  { id: "experience", Component: ExperiencePage },
+  { id: "contact", Component: ContactPage },
+];
+
 export default function App() {
   return (
-    <ThemeProvider>
-      <Router>
-        <div className="flex min-h-screen" style={{ backgroundColor: "var(--bg-page)" }}>
-          {/* Left-side Navbar (desktop sidebar / mobile top bar + drawer) */}
-          <Navbar />
+      <div className="page-bg flex flex-col min-h-screen">
+        <Navbar />
 
-          {/* Main content: shifted right on desktop (md:ml-64), full width
-              with top padding for the mobile top bar below md */}
-          <div className="flex flex-col flex-grow min-h-screen md:ml-64 pt-16 md:pt-0">
-            <main className="flex-grow">
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/projects" element={<ProjectsPage />} />
-                <Route path="/skills" element={<SkillsPage />} />
-                <Route path="/experience" element={<ExperiencePage />} />
-                <Route path="/contact" element={<ContactPage />} />
-              </Routes>
-            </main>
+        <main className="flex-grow w-full pt-16">
+          {sections.map(({ id, Component }, i) => (
+            <section
+              key={id}
+              id={id}
+              className={`scroll-mt-16 ${i % 2 ? "section-white" : "section-cream"}`}
+            >
+              <Component />
+            </section>
+          ))}
+        </main>
 
-            <Footer />
-          </div>
-        </div>
-      </Router>
-    </ThemeProvider>
+        <Footer />
+      </div>
   );
 }

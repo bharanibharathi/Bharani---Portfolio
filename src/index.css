@@ -1,28 +1,76 @@
 @import "tailwindcss";
 
 :root {
-  --bg-page: #0b0b12;
-  --bg-sidebar: #121219;
-  --bg-card: #1a1a24;
-  --bg-card-hover: #20202c;
-  --border-subtle: #26262f;
-  --accent: #8b5cf6;
-  --accent-2: #a855f7;
-  --text-primary: #f5f5f7;
-  --text-secondary: #9ca3af;
+  /* Two brand colours only: Burgundy #722F37 + Cream #F8F4E7
+     (60 / 30 / 10 rule)
+     60%  burgundy  – page + section backgrounds
+     30%  cream     – header, cards, notes, text on burgundy
+     10%  deep burgundy – footer + small accents                   */
+  --cream: #f8f4e7ec;      /* RGB 248,244,231 */
+  --cream-2: #EFE9D7;
+  --cream-3: #E6DEC8;
+  --burgundy: #5C0D1D;    /* RGB 114,47,55 */
+  --burgundy-2: #8A424B;
+  --burgundy-deep: #5E262D;
+  --charcoal: var(--burgundy-deep); /* kept as a name; now a deeper burgundy */
+
+  /* Default variables = "on cream" surfaces (header, cards, chips).
+     Burgundy sections flip them to cream text (see .scope-burgundy). */
+  --bg-page: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: var(--cream-2);
+  --border-subtle: #E2D9C2;
+  --accent: var(--burgundy);
+  --accent-2: var(--burgundy-2);
+  --accent-text: var(--burgundy);
+  --text-primary: var(--burgundy);
+  --text-secondary: color-mix(in srgb, var(--burgundy) 78%, var(--cream));
+  --on-accent: var(--cream);
+  --scroll-thumb: #cdb0b4;
+  --blob-opacity: 0.1;
+
+  /* Tailwind's "white" becomes a warm cream so nothing looks stark white */
+  --color-white: #ffffff;
 }
 
-/* Light mode overrides — toggled via data-theme="light" on <html> */
-[data-theme="light"] {
-  --bg-page: #f7f7fb;
-  --bg-sidebar: #ffffff;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f1f1f6;
-  --border-subtle: #e5e5ec;
-  --accent: #7c3aed;
-  --accent-2: #9333ea;
-  --text-primary: #17171f;
-  --text-secondary: #6b7280;
+/* Header: full-width white bar */
+.site-header {
+  background-color: #ffffff;
+  border-bottom: 1px solid #E2D9C2;
+}
+
+/* Section backgrounds: white and cream alternate (like the reference) */
+.section-white { background-color: #ffffff; }
+.section-cream { background-color: var(--cream); }
+
+/* Burgundy sections: cream text/lines on burgundy */
+.scope-burgundy,
+.scope-charcoal,
+.footer-charcoal {
+  --text-primary: #F8F4E7;
+  --text-secondary: rgba(248, 244, 231, 0.82);
+  --accent: #F8F4E7;
+  --accent-2: #E6DEC8;
+  --accent-text: #F8F4E7;
+  --border-subtle: rgba(248, 244, 231, 0.25);
+}
+.scope-burgundy { background-color: var(--burgundy); --on-accent: var(--burgundy); }
+.bg-burgundy { background-color: var(--burgundy); }
+.scope-charcoal,
+.footer-charcoal { background-color: var(--charcoal); --on-accent: var(--charcoal); }
+.bg-charcoal { background-color: var(--charcoal); }
+
+/* Cream surfaces inside burgundy sections get their dark-on-cream colours back */
+.card,
+.tint-pink, .tint-peach, .tint-lemon, .tint-lilac, .tint-mint, .tint-sky,
+[class*="bg-white"]:not([class*="bg-white/10"]) {
+  --text-primary: var(--burgundy);
+  --text-secondary: color-mix(in srgb, var(--burgundy) 78%, var(--cream));
+  --accent: var(--burgundy);
+  --accent-2: var(--burgundy-2);
+  --accent-text: var(--burgundy);
+  --border-subtle: #E2D9C2;
+  --on-accent: var(--cream);
 }
 
 * {
@@ -50,7 +98,7 @@ body {
   background: var(--bg-page);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2c2c38;
+  background: var(--scroll-thumb);
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -66,12 +114,14 @@ body {
 
 .accent-gradient {
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--on-accent);
 }
 
 .card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  border-radius: 0.75rem;
+  border-radius: 1.5rem;
+  box-shadow: 0 14px 34px -22px rgba(30, 8, 10, 0.45);
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -84,4 +134,212 @@ body {
 .progress-fill {
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
   border-radius: 9999px;
+}
+
+/* ───────────── Animations ───────────── */
+
+/* Scroll reveal (see components/Reveal.jsx) */
+.reveal {
+  opacity: 0;
+}
+.reveal.in {
+  opacity: 1;
+  animation: reveal-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) backwards;
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: var(--from, translateY(32px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Card hover: lift + accent glow */
+.card {
+  transition: background-color 0.2s ease, border-color 0.3s ease,
+    transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card:not(.no-lift):hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+  box-shadow: 0 14px 34px -14px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* Section titles get a gradient bar that grows in */
+.section-title {
+  position: relative;
+  padding-bottom: 0.6rem;
+}
+.section-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 3.5rem;
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+.reveal.in .section-title::after {
+  animation: bar-grow 0.9s 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes bar-grow {
+  from {
+    width: 0;
+  }
+}
+
+/* Hero entrance (staggered via --d) */
+.hero-in {
+  animation: reveal-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) backwards;
+}
+
+/* Floating profile photo + pulsing glow */
+.float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+.glow-pulse {
+  animation: glow-pulse 4s ease-in-out infinite;
+}
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.08);
+  }
+}
+
+/* Soft drifting background blobs in the hero */
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  pointer-events: none;
+  background: var(--accent);
+  opacity: var(--blob-opacity, 0.15);
+  animation: blob-drift 14s ease-in-out infinite alternate;
+}
+@keyframes blob-drift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(60px, 40px) scale(1.2);
+  }
+}
+
+/* Header links: underline that draws in on hover / when active */
+.nav-line {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.15rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color 0.25s ease;
+  cursor: pointer;
+}
+.nav-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-line:hover,
+.nav-line.is-active {
+  color: var(--text-primary);
+}
+.nav-line:hover::after,
+.nav-line.is-active::after {
+  transform: scaleX(1);
+}
+.nav-line:hover svg,
+.nav-line.is-active svg {
+  color: var(--accent);
+}
+
+/* Pulsing ring on timeline dots */
+.dot-pulse {
+  animation: dot-pulse 2.4s ease-out infinite;
+}
+@keyframes dot-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.in {
+    opacity: 1;
+    animation: none;
+  }
+  .hero-in,
+  .float-slow,
+  .glow-pulse,
+  .blob,
+  .dot-pulse,
+  .reveal.in .section-title::after {
+    animation: none;
+  }
+  .card:not(.no-lift):hover {
+    transform: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Accent helpers (theme-aware replacements for fixed purple classes) */
+.text-accent { color: var(--accent); }
+.text-accent-soft { color: var(--accent-text); }
+.hover-text-accent:hover { color: var(--accent); }
+.hover-border-accent:hover { border-color: var(--accent); }
+.hover-bg-accent:hover { background-color: var(--accent); }
+.avatar-ring { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+.focus-accent:focus { box-shadow: 0 0 0 1px var(--accent); }
+
+/* ───────────── Pastel look ───────────── */
+.page-bg {
+  background-color: #ffffff;
+}
+.tint-pink, .tint-peach, .tint-lemon { background: var(--cream-2) !important; }
+.tint-lilac, .tint-mint, .tint-sky   { background: var(--cream-3) !important; }
+
+.spin-slow { animation: spin-slow 28s linear infinite; }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .spin-slow { animation: none; }
 }

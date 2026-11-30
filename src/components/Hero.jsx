@@ -1,7 +1,8 @@
+import { useEffect, useState } from "react";
 import { Mail, Phone, Link2, TrendingUp, Layers, Cpu, ThumbsUp } from "lucide-react";
-import ThemeToggle from "./ThemeToggle";
-import { useNavigate } from "react-router-dom";
-import profile from "../assets/profile.jpeg";
+import profile from "../assets/profile.png";
+import Reveal, { useInView } from "./Reveal";
+import { tints } from "./tints";
 // Note: lucide-react 1.0 removed all trademarked brand icons (LinkedIn,
 // GitHub, etc), so Link2 stands in for LinkedIn. Add a GitHub/portfolio
 // link here too if you have one — it wasn't on the resume, so it's
@@ -23,34 +24,75 @@ const stats = [
   { icon: ThumbsUp, value: "10+", label: "Key Projects" },
 ];
 
-export default function Hero() {
-   const navigate = useNavigate();
-  return (
-    <div className="px-5 sm:px-8 md:px-10 py-8 md:py-10 max-w-6xl">
-      {/* Top bar (theme toggle hidden here on mobile — it's in the mobile top bar instead) */}
-      <div className="hidden md:flex justify-end items-center gap-4 mb-10">
-        <ThemeToggle />
-        <button onClick={() => navigate("/contact")} className="accent-gradient text-white text-sm font-medium px-5 py-2 rounded-lg hover:opacity-90 transition-opacity">
-          Let's Talk
-        </button>
-      </div>
+// Counts up from 0 to the number in `value` ("10+" -> 0..10 then "+")
+function CountUp({ value }) {
+  const [ref, inView] = useInView(0.4);
+  const target = parseInt(value, 10);
+  const suffix = value.replace(/[0-9]/g, "");
+  const [n, setN] = useState(0);
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
+  useEffect(() => {
+    if (!inView) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return setN(target);
+    const duration = 1400;
+    const start = performance.now();
+    let raf;
+    const tick = (now) => {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setN(Math.round(target * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, target]);
+
+  return (
+    <span ref={ref}>
+      {n}
+      {suffix}
+    </span>
+  );
+}
+
+function Chip({ children, className = "", delay = "0s", duration = "5s" }) {
+  return (
+    <span
+      className={`float-slow absolute flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow-lg ${className}`}
+      style={{ color: "var(--text-primary)", animationDelay: delay, animationDuration: duration }}
+    >
+      <span className="w-2 h-2 rounded-full accent-gradient" />
+      {children}
+    </span>
+  );
+}
+
+export default function Hero() {
+  const goTo = (id) =>
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  return (
+    <div className="relative overflow-hidden px-5 sm:px-10 lg:px-16 xl:px-24 py-14 md:py-24">
+      {/* drifting pastel glows */}
+      <span className="blob w-72 h-72 -top-10 -left-16" />
+      <span className="blob w-80 h-80 bottom-10 right-0" style={{ animationDelay: "-6s" }} />
+
+      <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         {/* Text column */}
         <div>
-          <p className="mb-2" style={{ color: "var(--text-secondary)" }}>Hello, I'm</p>
           <h1
-            className="text-4xl sm:text-5xl font-bold mb-2"
-            style={{ color: "var(--text-primary)" }}
+            className="hero-in text-4xl sm:text-5xl lg:text-6xl font-bold mb-2 leading-tight"
+            style={{ color: "var(--text-primary)", "--d": "250ms" }}
           >
             Bharani Bharathi V
           </h1>
-          <p className="text-xl sm:text-2xl font-semibold gradient-text mb-5">
-            Senior Web Developer
+          <p className="hero-in text-xl sm:text-2xl font-semibold gradient-text mb-5" style={{ "--d": "400ms" }}>
+            Senior Developer
           </p>
           <p
-            className="leading-relaxed max-w-md mb-8"
-            style={{ color: "var(--text-secondary)" }}
+            className="hero-in leading-relaxed max-w-md mb-8"
+            style={{ color: "var(--text-secondary)", "--d": "550ms" }}
           >
             Web developer with 5+ years of experience building and
             maintaining websites and web applications. Skilled in front-end
@@ -58,36 +100,40 @@ export default function Hero() {
             user-friendly, scalable solutions that support business growth.
           </p>
 
-          <div className="flex flex-wrap items-center gap-4 mb-8">
-            <button className="accent-gradient text-white text-sm font-semibold px-6 py-2.5 rounded-lg hover:opacity-90 transition-opacity">
+          <div className="hero-in flex flex-wrap items-center gap-4 mb-8" style={{ "--d": "700ms" }}>
+            <button
+              onClick={() => goTo("contact")}
+              className="accent-gradient text-white text-sm font-semibold px-7 py-3 rounded-full shadow-lg hover:opacity-90 hover:-translate-y-0.5 transition-all"
+            >
               Hire Me
             </button>
-            <button onClick={() => navigate("/projects")}
-              className="border text-sm font-semibold px-6 py-2.5 rounded-lg transition-colors"
-              style={{ borderColor: "var(--border-subtle)", color: "var(--text-primary)" }}
+            <button
+              onClick={() => goTo("projects")}
+              className="border-2 text-sm font-semibold px-7 py-3 rounded-full transition-all hover:bg-white hover:-translate-y-0.5"
+              style={{ borderColor: "var(--burgundy)", color: "var(--text-primary)" }}
             >
               View Projects
             </button>
           </div>
 
-          <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>
-            Connect with me
-          </p>
-          <div className="flex items-center gap-3">
-            {socials.map(({ icon: Icon, href, label }, i) => (
-              <a
-                key={i}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={label}
-                title={label}
-                className="w-9 h-9 rounded-full flex items-center justify-center border hover:border-purple-500 hover:text-purple-400 transition-colors"
-                style={{ borderColor: "var(--border-subtle)", color: "var(--text-secondary)" }}
-              >
-                <Icon size={15} />
-              </a>
-            ))}
+          <div className="hero-in" style={{ "--d": "850ms" }}>
+            <p className="text-sm mb-3" style={{ color: "var(--text-secondary)" }}>Connect with me</p>
+            <div className="flex items-center gap-3">
+              {socials.map(({ icon: Icon, href, label }, i) => (
+                <a
+                  key={i}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={label}
+                  title={label}
+                  className={`w-10 h-10 rounded-full flex items-center justify-center hover:-translate-y-1 hover:shadow-md transition-all scope-burgundy`}
+                  style={{ color: "var(--accent-text)" }}
+                >
+                  <Icon size={16} />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -108,20 +154,22 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-12 md:mt-14">
-        {stats.map(({ icon: Icon, value, label }) => (
-          <div key={label} className="card px-4 sm:px-5 py-4">
-            <Icon size={18} className="text-purple-400 mb-2" />
-            <p className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>
-              {value}
-            </p>
-            <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-              {label}
-            </p>
+      {/* Stats: one soft strip instead of four boxes */}
+      <Reveal className="relative mt-14 md:mt-16 rounded-[2rem] scope-burgundy shadow-xl px-2 py-3 grid grid-cols-2 sm:grid-cols-4 sm:divide-x divide-[var(--border-subtle)]">
+        {stats.map(({ icon: Icon, value, label }, i) => (
+          <div key={label} className="flex items-center gap-3 px-4 py-3">
+            <span className={`w-11 h-11 shrink-0 rounded-full flex items-center justify-center ${tints[i]}`} style={{ color: "var(--accent-text)" }}>
+              <Icon size={18} />
+            </span>
+            <div>
+              <p className="text-xl font-bold leading-none" style={{ color: "var(--text-primary)" }}>
+                <CountUp value={value} />
+              </p>
+              <p className="text-xs mt-1" style={{ color: "var(--text-secondary)" }}>{label}</p>
+            </div>
           </div>
         ))}
-      </div>
+      </Reveal>
     </div>
   );
 }

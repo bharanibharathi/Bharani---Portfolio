@@ -3,14 +3,9 @@ import { createContext, useContext, useEffect, useState } from "react";
 const ThemeContext = createContext(null);
 
 function getInitialTheme() {
-  if (typeof window === "undefined") return "dark";
-  const saved = window.localStorage.getItem("portfolio-theme");
-  if (saved === "light" || saved === "dark") return saved;
-  // Fall back to the visitor's OS preference on first visit.
-  const prefersLight = window.matchMedia?.(
-    "(prefers-color-scheme: light)"
-  ).matches;
-  return prefersLight ? "light" : "dark";
+  if (typeof window === "undefined") return "light";
+  const saved = window.localStorage.getItem("portfolio-theme-v2");
+  return saved === "dark" || saved === "light" ? saved : "light";
 }
 
 export function ThemeProvider({ children }) {
@@ -18,7 +13,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    window.localStorage.setItem("portfolio-theme", theme);
+    window.localStorage.setItem("portfolio-theme-v2", theme);
   }, [theme]);
 
   const toggleTheme = () =>
